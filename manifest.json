@@ -1,0 +1,44 @@
+{
+  "name": "Apex Xerox & Print Solutions",
+  "short_name": "ApexXerox",
+  "description": "Order Xerox machines, toners, paper supplies, upload photos from gallery for instant photocopying, track preparation status, and pay securely.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "en-IN",
+  "categories": ["business", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse Xerox Products",
+      "short_name": "Products",
+      "url": "./index.html#products"
+    },
+    {
+      "name": "Upload & Print Photos",
+      "short_name": "Upload",
+      "url": "./index.html#upload"
+    },
+    {
+      "name": "Order Status & Feedback",
+      "short_name": "Status",
+      "url": "./index.html#status"
+    }
+  ]
+}
