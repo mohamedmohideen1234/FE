@@ -1,0 +1,1624 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Apex Xerox & Print Solutions - Order Xerox machines, toners, paper, upload photos from gallery for printing, and track preparation status." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexXerox" />
+  <title>Apex Xerox &amp; Print Solutions — PWA Store</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .page-panel {
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .page-panel.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .star-btn {
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top App Header -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button type="button" onclick="goToPage(1)" class="flex items-center gap-2.5 text-left focus:outline-none group">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner shrink-0 group-hover:bg-indigo-500 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-bold text-sm sm:text-base tracking-tight block">Apex Xerox &amp; Print</span>
+          <span class="text-[11px] text-indigo-300 hidden sm:block">Authorized Xerox Products &amp; Services</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openCodeModal()" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5" title="View manifest.json and sw.js">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          <span class="hidden md:inline">PWA Code</span>
+        </button>
+
+        <button type="button" id="headerInstallBtn" onclick="triggerInstallApp()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 sm:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Install App</span>
+        </button>
+
+        <button type="button" onclick="goToPage(2)" class="relative bg-indigo-600 hover:bg-indigo-500 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+          <span id="headerCartCount" class="font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Step Progress Navigation Bar -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-6xl mx-auto px-2 sm:px-4 grid grid-cols-4 gap-1 py-1.5">
+        <button type="button" onclick="goToPage(1)" id="stepTab1" class="step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num">1</span>
+          <span class="truncate">Products</span>
+        </button>
+        <button type="button" onclick="goToPage(2)" id="stepTab2" class="step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num">2</span>
+          <span class="truncate">Details &amp; Pay</span>
+        </button>
+        <button type="button" onclick="goToPage(3)" id="stepTab3" class="step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num">3</span>
+          <span class="truncate">Upload &amp; Pages</span>
+        </button>
+        <button type="button" onclick="goToPage(4)" id="stepTab4" class="step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num">4</span>
+          <span class="truncate">Status &amp; Review</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-28">
+
+    <!-- ==================== PAGE 1: XEROX PRODUCTS & COMPANY NAME ==================== -->
+    <section id="page-1" class="page-panel active space-y-5">
+      <!-- Company Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-800 text-white p-6 sm:p-8 shadow-lg">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 border border-white/20 px-3 py-1 rounded-full text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Authorized Xerox Dealer &amp; Express Print Center
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Apex Xerox &amp; Print Solutions
+            </h1>
+            <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed">
+              Genuine Xerox copiers, multifunction printers, toners, premium copy paper, and fast gallery-to-print photocopy services at transparent prices.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="scrollToProducts()" class="bg-white text-slate-900 hover:bg-indigo-50 font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-sm">
+                Browse 12 Products
+              </button>
+              <button type="button" onclick="goToPage(3)" class="bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition">
+                Quick Photo Xerox →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 md:grid-cols-1 gap-2.5 shrink-0 md:w-52">
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10">
+              <div class="text-lg sm:text-xl font-extrabold text-white">12+</div>
+              <div class="text-[11px] text-indigo-200">Xerox Products</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10">
+              <div class="text-lg sm:text-xl font-extrabold text-emerald-300">₹1.50</div>
+              <div class="text-[11px] text-indigo-200">B&amp;W Copy / Page</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10">
+              <div class="text-lg sm:text-xl font-extrabold text-amber-300">Same Day</div>
+              <div class="text-[11px] text-indigo-200">Pickup &amp; Delivery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Category Filters -->
+      <div id="productCatalogAnchor" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            <input type="text" id="productSearchInput" oninput="renderProducts()" placeholder="Search Xerox printers, toners, A4 paper, lamination..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          </div>
+          <div class="text-xs font-medium text-slate-500 shrink-0" id="productCountLabel">Showing 12 products</div>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="categoryFilters">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Page 1 Bottom Action Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-slate-500 font-medium">Selected Products Total</div>
+          <div class="text-xl font-extrabold text-slate-900">
+            <span id="p1SubtotalText">₹0</span>
+            <span class="text-xs font-medium text-slate-500 ml-1">(<span id="p1ItemCountText">0</span> items)</span>
+          </div>
+        </div>
+        <button type="button" onclick="goToPage(2)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2">
+          <span>Next: Customer &amp; Payment Details</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: HELPLINE, CUSTOMER DETAILS & PAYMENT ==================== -->
+    <section id="page-2" class="page-panel space-y-5">
+      <!-- PROMINENT CUSTOMER CALL HELPLINE ON TOP -->
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Customer Call Helpline (24/7 Support)</div>
+            <div class="text-2xl font-extrabold tracking-tight mt-0.5">+91 98765 43210</div>
+            <div class="text-xs text-emerald-50/90 mt-1">Bulk orders, urgent printing &amp; machine support · support@apexxerox.in · 9 AM – 9 PM Store Hours</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="tel:+919876543210" class="inline-flex items-center gap-2 bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            Call Helpline
+          </a>
+          <button type="button" onclick="copyText('+919876543210', 'Helpline number copied!')" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm px-3.5 py-2.5 rounded-xl transition">
+            Copy Number
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Left Column: Customer Details & Payment Details -->
+        <div class="lg:col-span-2 space-y-5">
+          <!-- Customer Details Card -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-slate-900">Customer Details</h2>
+              <span class="text-xs font-medium text-rose-600">* Required fields</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="custName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
+                <input type="text" id="custName" oninput="syncCustomerField()" placeholder="e.g., Karthik Sundaram" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="custPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number *</label>
+                <input type="tel" id="custPhone" oninput="syncCustomerField()" placeholder="10-digit mobile number" maxlength="13" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="custEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+                <input type="email" id="custEmail" oninput="syncCustomerField()" placeholder="you@example.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="custSlot" class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Time Slot</label>
+                <select id="custSlot" onchange="syncCustomerField()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Morning (9 AM – 12 PM)">Morning (9 AM – 12 PM)</option>
+                  <option value="Afternoon (12 PM – 4 PM)">Afternoon (12 PM – 4 PM)</option>
+                  <option value="Evening (4 PM – 8:30 PM)">Evening (4 PM – 8:30 PM)</option>
+                  <option value="Express (Within 1 Hour)">Express (Within 1 Hour)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Fulfillment Option -->
+            <div>
+              <span class="block text-xs font-semibold text-slate-700 mb-2">Delivery Option</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="optPickup" onclick="setFulfillment('pickup')" class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">Store Pickup</div>
+                    <div class="text-xs text-slate-500">Collect at Apex Xerox Counter</div>
+                  </div>
+                  <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">FREE</span>
+                </button>
+                <button type="button" id="optDelivery" onclick="setFulfillment('delivery')" class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">Home / Office Delivery</div>
+                    <div class="text-xs text-slate-500">Same-day local courier</div>
+                  </div>
+                  <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">₹40</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="addressBlock" class="hidden">
+              <label for="custAddress" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Delivery Address *</label>
+              <textarea id="custAddress" oninput="syncCustomerField()" rows="2" placeholder="Door No, Street, Area, City, PIN Code" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Payment Details Card -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-slate-900">Payment Details</h2>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Secure Payment UI
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="paymentMethodGrid">
+              <button type="button" data-pay="UPI" onclick="setPaymentMethod('UPI')" class="pay-btn p-3 rounded-xl border-2 text-center transition">
+                <div class="text-lg mb-0.5">📱</div>
+                <div class="text-xs font-bold">UPI</div>
+                <div class="text-[10px] text-slate-500">GPay / PhonePe</div>
+              </button>
+              <button type="button" data-pay="Card" onclick="setPaymentMethod('Card')" class="pay-btn p-3 rounded-xl border-2 text-center transition">
+                <div class="text-lg mb-0.5">💳</div>
+                <div class="text-xs font-bold">Card</div>
+                <div class="text-[10px] text-slate-500">Debit / Credit</div>
+              </button>
+              <button type="button" data-pay="NetBanking" onclick="setPaymentMethod('NetBanking')" class="pay-btn p-3 rounded-xl border-2 text-center transition">
+                <div class="text-lg mb-0.5">🏦</div>
+                <div class="text-xs font-bold">Net Banking</div>
+                <div class="text-[10px] text-slate-500">All Banks</div>
+              </button>
+              <button type="button" data-pay="COD" onclick="setPaymentMethod('COD')" class="pay-btn p-3 rounded-xl border-2 text-center transition">
+                <div class="text-lg mb-0.5">💵</div>
+                <div class="text-xs font-bold">Cash / COD</div>
+                <div class="text-[10px] text-slate-500">Pay Later</div>
+              </button>
+            </div>
+
+            <!-- Dynamic Payment Details Fields -->
+            <div id="payDetailsUPI" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-indigo-900">Pay to UPI ID</div>
+                  <div class="text-base font-extrabold text-indigo-700 font-mono">apexxerox@okaxis</div>
+                </div>
+                <button type="button" onclick="copyText('apexxerox@okaxis', 'UPI ID copied!')" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition self-start sm:self-center">
+                  Copy UPI ID
+                </button>
+              </div>
+              <div>
+                <label for="upiRef" class="block text-xs font-semibold text-slate-700 mb-1">UPI Transaction ID / UTR (Optional for preview)</label>
+                <input type="text" id="upiRef" oninput="state.payment.upiRef = this.value" placeholder="e.g., 432198765432" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div id="payDetailsCard" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+              <div class="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                Demo form only — do not enter real card details.
+              </div>
+              <div>
+                <label for="cardName" class="block text-xs font-semibold text-slate-700 mb-1">Cardholder Name</label>
+                <input type="text" id="cardName" oninput="state.payment.cardName = this.value" placeholder="Name on card" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="cardNum" class="block text-xs font-semibold text-slate-700 mb-1">Card Number</label>
+                <input type="text" id="cardNum" oninput="formatCardNumber(this)" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="cardExp" class="block text-xs font-semibold text-slate-700 mb-1">Expiry (MM/YY)</label>
+                  <input type="text" id="cardExp" maxlength="5" placeholder="08/29" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="cardCvv" class="block text-xs font-semibold text-slate-700 mb-1">CVV</label>
+                  <input type="password" id="cardCvv" maxlength="4" placeholder="***" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+            </div>
+
+            <div id="payDetailsNetBanking" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+              <label for="bankSelect" class="block text-xs font-semibold text-slate-700">Select Bank</label>
+              <select id="bankSelect" onchange="state.payment.bank = this.value" class="w-full px-3 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                <option value="HDFC Bank">HDFC Bank</option>
+                <option value="ICICI Bank">ICICI Bank</option>
+                <option value="Axis Bank">Axis Bank</option>
+                <option value="Indian Bank">Indian Bank</option>
+                <option value="Canara Bank">Canara Bank</option>
+              </select>
+            </div>
+
+            <div id="payDetailsCOD" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900">
+              No advance payment needed. Pay via cash or QR scanner when collecting your order or at delivery.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Order Summary -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 lg:sticky lg:top-32 space-y-4">
+            <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5">Order Summary</h3>
+            <div id="p2CartList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1 text-sm">
+              <!-- Populated by JS -->
+            </div>
+            <div class="border-t border-slate-100 pt-3 space-y-1.5 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>Products Subtotal</span>
+                <span class="font-semibold" id="sumProducts">₹0</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Xerox Print Job (<span id="sumPagesHint">0</span> pgs)</span>
+                <span class="font-semibold" id="sumPrint">₹0</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Delivery Fee</span>
+                <span class="font-semibold" id="sumDelivery">FREE</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2.5 mt-2">
+                <span>Grand Total</span>
+                <span class="text-indigo-600" id="sumTotal">₹0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 2 Navigation Footer -->
+      <div class="flex flex-col sm:flex-row justify-between gap-3 pt-1">
+        <button type="button" onclick="goToPage(1)" class="px-5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition">
+          ← Back to Products
+        </button>
+        <button type="button" onclick="validateAndGoPage3()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2">
+          <span>Next: Upload Photos &amp; Xerox Pages</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: UPLOAD PHOTOS & XEROX PAGES ==================== -->
+    <section id="page-3" class="page-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Upload & Calculator Controls -->
+        <div class="lg:col-span-2 space-y-5">
+          <!-- Gallery Photo Upload Card -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Upload Photos from Gallery</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Select one or more photos/documents (JPG, PNG, WEBP) to photocopy or print.</p>
+              </div>
+              <span id="uploadedCountBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">0 Photos Uploaded</span>
+            </div>
+
+            <!-- Interactive Upload Drop Zone -->
+            <label for="galleryInput" id="dropZone" class="block border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-50/80 rounded-2xl p-7 text-center cursor-pointer transition">
+              <input type="file" id="galleryInput" accept="image/*" multiple class="sr-only" onchange="handlePhotoUpload(event)" />
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <div class="text-sm font-bold text-slate-800">Tap to Choose Photos from Gallery</div>
+              <div class="text-xs text-slate-500 mt-1">or drag and drop images here · Multiple files supported</div>
+            </label>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="addSampleDocumentPhoto()" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                + Add Sample Photo (Quick Test)
+              </button>
+              <button type="button" onclick="clearAllPhotos()" id="clearPhotosBtn" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg transition">
+                Clear All Photos
+              </button>
+            </div>
+
+            <!-- Live Thumbnail Preview Grid -->
+            <div id="photoPreviewGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Number of Pages to Xerox & Print Options -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-bold text-slate-900">How Many Pages to Xerox? *</h2>
+              <button type="button" id="matchPhotosBtn" onclick="syncPagesWithPhotos()" class="hidden text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full transition">
+                Match Uploaded Photo Count
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Pages per copy -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <label for="xeroxPages" class="block text-xs font-bold text-slate-700 mb-2">Number of Pages (per copy) *</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="stepXerox('pages', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 transition">−</button>
+                  <input type="number" id="xeroxPages" min="0" max="5000" value="4" oninput="updateXeroxInput('pages', this.value)" class="flex-1 text-center text-xl font-extrabold py-1.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button type="button" onclick="stepXerox('pages', 1)" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-bold text-lg text-white transition">+</button>
+                </div>
+              </div>
+
+              <!-- Number of copies -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <label for="xeroxCopies" class="block text-xs font-bold text-slate-700 mb-2">Number of Copies</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="stepXerox('copies', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-700 transition">−</button>
+                  <input type="number" id="xeroxCopies" min="1" max="500" value="1" oninput="updateXeroxInput('copies', this.value)" class="flex-1 text-center text-xl font-extrabold py-1.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button type="button" onclick="stepXerox('copies', 1)" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-bold text-lg text-white transition">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Print Type, Sides, Paper Size -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <span class="block text-xs font-bold text-slate-700 mb-1.5">Color Mode</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="colorBW" onclick="setXeroxOption('color', 'bw')" class="py-2 px-2 rounded-xl border-2 text-xs font-bold transition">B&amp;W<br><span class="font-normal text-[10px]">₹1.50/pg</span></button>
+                  <button type="button" id="colorFull" onclick="setXeroxOption('color', 'color')" class="py-2 px-2 rounded-xl border-2 text-xs font-bold transition">Color<br><span class="font-normal text-[10px]">₹8.00/pg</span></button>
+                </div>
+              </div>
+              <div>
+                <span class="block text-xs font-bold text-slate-700 mb-1.5">Print Sides</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="sideSingle" onclick="setXeroxOption('sides', 'single')" class="py-2 px-2 rounded-xl border-2 text-xs font-bold transition">Single<br><span class="font-normal text-[10px]">Standard</span></button>
+                  <button type="button" id="sideDouble" onclick="setXeroxOption('sides', 'double')" class="py-2 px-2 rounded-xl border-2 text-xs font-bold transition">Double<br><span class="font-normal text-[10px]">20% Off</span></button>
+                </div>
+              </div>
+              <div>
+                <label for="paperSizeSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Paper Size</label>
+                <select id="paperSizeSelect" onchange="setXeroxOption('paperSize', this.value)" class="w-full py-2.5 px-3 text-xs font-bold rounded-xl border-2 border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="A4">A4 (Standard)</option>
+                  <option value="Legal">Legal (+₹0.50/pg)</option>
+                  <option value="A3">A3 Large (×2 rate)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Optional Finishing -->
+            <div>
+              <span class="block text-xs font-bold text-slate-700 mb-2">Finishing Options (Optional)</span>
+              <div class="flex flex-wrap gap-2.5">
+                <label class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 hover:border-indigo-300 px-3.5 py-2 rounded-xl cursor-pointer text-xs font-semibold">
+                  <input type="checkbox" id="optSpiral" onchange="toggleFinishing('spiral', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                  Spiral Binding (+₹35 / copy)
+                </label>
+                <label class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 hover:border-indigo-300 px-3.5 py-2 rounded-xl cursor-pointer text-xs font-semibold">
+                  <input type="checkbox" id="optLamination" onchange="toggleFinishing('lamination', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                  Lamination (+₹15 / page)
+                </label>
+                <label class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 hover:border-indigo-300 px-3.5 py-2 rounded-xl cursor-pointer text-xs font-semibold">
+                  <input type="checkbox" id="optStaple" onchange="toggleFinishing('staple', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                  Corner Stapling (+₹5 / copy)
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="printNotes" class="block text-xs font-bold text-slate-700 mb-1.5">Special Printing Instructions</label>
+              <textarea id="printNotes" oninput="state.xerox.notes = this.value" rows="2" placeholder="e.g., Fit to page, darker contrast, print ID card both sides on one sheet..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Xerox Cost Calculator Card -->
+        <div>
+          <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg lg:sticky lg:top-32 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+              <h3 class="font-bold text-base">Xerox Print Cost</h3>
+              <span class="text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 px-2.5 py-0.5 rounded-full">Live Estimate</span>
+            </div>
+
+            <div class="space-y-2 text-sm text-slate-300">
+              <div class="flex justify-between">
+                <span>Total Printed Pages</span>
+                <span class="font-bold text-white" id="calcTotalPages">4</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Rate per Page</span>
+                <span class="font-bold text-white" id="calcRate">₹1.50</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Printing Subtotal</span>
+                <span class="font-bold text-white" id="calcPrintSub">₹6.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Finishing Add-ons</span>
+                <span class="font-bold text-white" id="calcFinish">₹0.00</span>
+              </div>
+              <div class="flex justify-between text-emerald-300 pt-1 border-t border-slate-700/80">
+                <span>Total Xerox Job</span>
+                <span class="font-extrabold text-base" id="calcXeroxTotal">₹6</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-xl p-3.5 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-300">
+                <span>Products (Page 1)</span>
+                <span class="font-semibold text-white" id="calcProductsCarry">₹0</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Delivery</span>
+                <span class="font-semibold text-white" id="calcDeliveryCarry">FREE</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-white border-t border-slate-700 pt-2 mt-1">
+                <span>Grand Total</span>
+                <span class="text-emerald-400" id="calcGrandTotal">₹6</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="placeOrderAndGoPage4()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-3 rounded-xl transition shadow-md">
+              Confirm &amp; Place Order →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 3 Navigation Footer -->
+      <div class="flex justify-start">
+        <button type="button" onclick="goToPage(2)" class="px-5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition">
+          ← Back to Details &amp; Payment
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: PREPARATION STATE, FEEDBACK, RATING, INSTALL & SUCCESS ==================== -->
+    <section id="page-4" class="page-panel space-y-5">
+      <!-- Order Confirmed Hero -->
+      <div class="bg-gradient-to-br from-emerald-600 via-teal-600 to-indigo-700 text-white rounded-2xl p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Order Confirmed</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Thank You, <span id="p4CustomerName">Customer</span>!</h2>
+            <p class="text-sm text-emerald-50/90 mt-1">
+              Order ID: <strong id="p4OrderId" class="font-mono">#AX-1024</strong> · Payment: <strong id="p4PaymentMode">UPI</strong> · Total: <strong id="p4GrandTotal">₹0</strong>
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="tel:+919876543210" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            ☎ Helpline: 98765 43210
+          </a>
+          <button type="button" onclick="window.print()" class="bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            Print Receipt
+          </button>
+        </div>
+      </div>
+
+      <!-- Preparation State Tracker -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Preparation State</h3>
+            <p class="text-xs text-slate-500">Live progress of your Xerox printing and product packing</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="prepPercentBadge" class="text-xs font-extrabold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">25% Complete</span>
+            <button type="button" onclick="advancePrepStage()" id="advanceStageBtn" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg transition">
+              Next Stage →
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="prepProgressBar" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 25%"></div>
+        </div>
+
+        <!-- 4 Preparation Steps -->
+        <div id="prepStagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Grid: Customer Feedback & Rating + Install App Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Customer Feedback & Star Rating -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Customer Feedback &amp; Rating</h3>
+            <p class="text-xs text-slate-500">Rate your experience with Apex Xerox &amp; Print Solutions</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col items-center gap-2">
+            <div class="flex items-center gap-2" id="starRatingContainer">
+              <!-- Populated by JS -->
+            </div>
+            <div id="ratingLabel" class="text-xs font-bold text-indigo-700">Tap a star to rate</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="feedbackTags">
+            <!-- Populated by JS -->
+          </div>
+
+          <div>
+            <label for="feedbackComment" class="block text-xs font-bold text-slate-700 mb-1.5">Your Feedback</label>
+            <textarea id="feedbackComment" rows="3" placeholder="Tell us about print clarity, delivery speed, or staff support..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <button type="button" onclick="submitFeedback()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-2.5 rounded-xl transition">
+            Submit Feedback &amp; Rating
+          </button>
+
+          <div id="submittedFeedbackCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm text-emerald-900 space-y-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Install Like an App (PWA) & Order Details Card -->
+        <div class="space-y-5">
+          <!-- Install PWA Card -->
+          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              </div>
+              <div>
+                <h3 class="text-base font-bold">Install Like an App (PWA)</h3>
+                <p class="text-xs text-slate-300 mt-1">Add Apex Xerox to your phone or desktop home screen for instant one-tap ordering, offline menu access, and full-screen app mode.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="triggerInstallApp()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+                Install App Now
+              </button>
+              <button type="button" onclick="openCodeModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs py-2.5 px-3.5 rounded-xl transition">
+                View sw.js &amp; manifest.json
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Order Recap -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-2.5 text-sm">
+            <h3 class="font-bold text-slate-900 border-b border-slate-100 pb-2">Order Snapshot</h3>
+            <div id="p4OrderSummaryDetails" class="space-y-1.5 text-slate-600 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONE PROMINENT ORDER SUCCESSFULLY BUTTON BELOW -->
+      <div class="pt-2">
+        <button type="button" onclick="completeOrderCelebration()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-extrabold text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2.5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Order Successfully Completed</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Done</span>
+  </div>
+
+  <!-- Install Instructions Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Install Apex Xerox App</h3>
+        <button type="button" onclick="closeModal('installModal')" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+      </div>
+      <p class="text-sm text-slate-600">When hosted over HTTPS with <code class="bg-slate-100 px-1 rounded">manifest.json</code> and <code class="bg-slate-100 px-1 rounded">sw.js</code>, follow these steps to install it like a native app:</p>
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <strong class="block text-slate-900 mb-0.5">Android (Chrome / Edge)</strong>
+          Tap the <strong>⋮ Menu</strong> button at top-right → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <strong class="block text-slate-900 mb-0.5">iPhone / iPad (Safari)</strong>
+          Tap the <strong>Share</strong> icon → scroll down → tap <strong>"Add to Home Screen"</strong>.
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <strong class="block text-slate-900 mb-0.5">Desktop (Chrome / Edge)</strong>
+          Click the <strong>Install icon (⊕)</strong> inside the address bar on the right.
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('installModal')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">Got It</button>
+    </div>
+  </div>
+
+  <!-- Order Success Celebration Modal -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-900">Order Successfully Placed!</h3>
+      <p class="text-sm text-slate-600" id="successModalText">Your order has been successfully recorded. Our team will contact you shortly.</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('successModal')" class="py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Stay Here</button>
+        <button type="button" onclick="resetAndStartNewOrder()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">New Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-in PWA Code Viewer Modal (manifest.json & sw.js) -->
+  <div id="codeModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-slate-100 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-700 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <button type="button" id="codeTabManifest" onclick="switchCodeTab('manifest')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white">manifest.json</button>
+          <button type="button" id="codeTabSw" onclick="switchCodeTab('sw')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">sw.js</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyCurrentCodeTab()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg transition">Copy Code</button>
+          <button type="button" onclick="closeModal('codeModal')" class="text-slate-400 hover:text-white font-bold text-xl px-1">&times;</button>
+        </div>
+      </div>
+      <pre id="codeViewerPre" class="flex-1 overflow-auto p-4 text-xs font-mono leading-relaxed text-emerald-300 bg-slate-950"></pre>
+    </div>
+  </div>
+
+  <script>
+    // ==================== GROUNDED PRODUCT CATALOG ====================
+    const PRODUCTS = [
+      { id: 'wc3025', name: 'Xerox WorkCentre 3025', category: 'Machines', price: 18500, stock: 'In Stock', desc: 'All-in-One Wi-Fi monochrome laser printer, scanner & copier.' },
+      { id: 'b225', name: 'Xerox B225 Multifunction', category: 'Machines', price: 26900, stock: 'In Stock', desc: 'Fast 34 ppm duplex B&W printer with automatic document feeder.' },
+      { id: 'c235', name: 'Xerox C235 Color MFP', category: 'Machines', price: 42000, stock: 'Limited', desc: 'Compact color laser printer, scanner, copier & fax with Wi-Fi.' },
+      { id: 'altalink', name: 'Xerox AltaLink C8135', category: 'Machines', price: 285000, stock: 'On Order', desc: 'Heavy-duty A3 color office copier built for high-volume print shops.' },
+      { id: 'toner_blk', name: 'Xerox 106R02773 Black Toner', category: 'Toners', price: 3200, stock: 'In Stock', desc: 'Genuine high-yield black toner cartridge (~1,500 pages).' },
+      { id: 'toner_cmy', name: 'Xerox Color Toner Pack (CMY)', category: 'Toners', price: 8900, stock: 'In Stock', desc: 'Cyan, Magenta & Yellow genuine toner bundle for sharp color output.' },
+      { id: 'drum_101', name: 'Xerox Drum Unit 101R00554', category: 'Toners', price: 4750, stock: 'In Stock', desc: 'Replacement imaging drum unit rated up to 10,000 impressions.' },
+      { id: 'paper_a4', name: 'Xerox Performer A4 (500 Sheets)', category: 'Paper', price: 295, stock: 'In Stock', desc: '75 GSM bright white jam-free photocopy & laser printer ream.' },
+      { id: 'paper_a3', name: 'Xerox Colotech+ A3 (250 Sheets)', category: 'Paper', price: 850, stock: 'In Stock', desc: '120 GSM smooth coated paper for brochures & posters.' },
+      { id: 'svc_bw', name: 'Bulk B&W Xerox (100 Pages)', category: 'Services', price: 150, stock: 'Instant', desc: 'High-speed crisp monochrome document photocopying pack.' },
+      { id: 'svc_color', name: 'Color Laser Print (20 Pages)', category: 'Services', price: 160, stock: 'Instant', desc: 'Vibrant full-color A4 prints for projects & presentations.' },
+      { id: 'svc_bind', name: 'Spiral Binding & Lamination', category: 'Services', price: 90, stock: 'Instant', desc: 'Clear front cover spiral bind plus 2 protective A4 laminations.' }
+    ];
+
+    const CATEGORIES = ['All', 'Machines', 'Toners', 'Paper', 'Services'];
+    const FEEDBACK_TAGS = ['Fast Service', 'Sharp Print Quality', 'Good Pricing', 'Helpful Staff', 'Easy Upload'];
+    const RATING_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent!'];
+
+    const PREP_STAGES = [
+      { id: 0, title: 'Order Placed', desc: 'Order received & queued at counter' },
+      { id: 1, title: 'Preparing & Printing', desc: 'Photocopying pages & packing items' },
+      { id: 2, title: 'Quality Check', desc: 'Verifying alignment, color & binding' },
+      { id: 3, title: 'Ready for Pickup / Delivery', desc: 'Completed & ready for handover' }
+    ];
+
+    // Embedded copyable PWA source files
+    const MANIFEST_JSON_CODE = `{
+  "name": "Apex Xerox & Print Solutions",
+  "short_name": "ApexXerox",
+  "description": "Order Xerox machines, toners, paper supplies, upload photos from gallery for instant photocopying, track preparation status, and pay securely.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "en-IN",
+  "categories": ["business", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}`;
+
+    const SW_JS_CODE = `const CACHE_NAME = 'apex-xerox-pwa-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  if (event.request.url.startsWith(self.location.origin)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) =>
+        cached || fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
+          return res;
+        })
+      )
+    );
+  }
+});`;
+
+    // ==================== APP STATE ====================
+    const state = {
+      currentPage: 1,
+      activeCategory: 'All',
+      cart: {}, // { productId: qty }
+      customer: {
+        name: '',
+        phone: '',
+        email: '',
+        slot: 'Morning (9 AM – 12 PM)',
+        fulfillment: 'pickup',
+        address: ''
+      },
+      payment: {
+        method: 'UPI',
+        upiRef: '',
+        cardName: '',
+        bank: 'State Bank of India (SBI)'
+      },
+      photos: [], // { id, name, size, dataUrl }
+      xerox: {
+        pages: 4,
+        copies: 1,
+        color: 'bw',
+        sides: 'single',
+        paperSize: 'A4',
+        spiral: false,
+        lamination: false,
+        staple: false,
+        notes: ''
+      },
+      order: {
+        id: 'AX-' + (1000 + Math.floor(Math.random() * 8999)),
+        prepStage: 1
+      },
+      feedback: {
+        rating: 0,
+        tags: [],
+        comment: '',
+        submitted: false
+      },
+      deferredPrompt: null,
+      activeCodeTab: 'manifest'
+    };
+
+    // Safe localStorage helpers
+    function saveStateLight() {
+      try {
+        localStorage.setItem('apexXeroxCart', JSON.stringify(state.cart));
+        localStorage.setItem('apexXeroxCustomer', JSON.stringify(state.customer));
+      } catch (e) {}
+    }
+
+    function loadStateLight() {
+      try {
+        const savedCart = localStorage.getItem('apexXeroxCart');
+        const savedCust = localStorage.getItem('apexXeroxCustomer');
+        if (savedCart) state.cart = JSON.parse(savedCart);
+        if (savedCust) state.customer = { ...state.customer, ...JSON.parse(savedCust) };
+      } catch (e) {}
+    }
+
+    // ==================== UTILITIES ====================
+    function formatINR(num) {
+      const val = Number.isFinite(num) ? num : 0;
+      return '₹' + Math.round(val).toLocaleString('en-IN');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    function scrollToProducts() {
+      const el = document.getElementById('productCatalogAnchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== NAVIGATION ====================
+    function goToPage(num) {
+      state.currentPage = num;
+      document.querySelectorAll('.page-panel').forEach((p, idx) => {
+        p.classList.toggle('active', idx + 1 === num);
+      });
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById('stepTab' + i);
+        const badge = tab.querySelector('.step-num');
+        if (i === num) {
+          tab.className = 'step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num bg-white text-indigo-700';
+        } else if (i < num) {
+          tab.className = 'step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 hover:bg-slate-700/70 transition';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num bg-emerald-500/20 text-emerald-300';
+        } else {
+          tab.className = 'step-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/70 transition';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold step-num bg-slate-700 text-slate-300';
+        }
+      }
+      updateAllTotals();
+      if (num === 4) renderPage4();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== PRODUCT GRAPHICS (INLINE SVG) ====================
+    function getCategoryVisual(category) {
+      if (category === 'Machines') {
+        return `<div class="h-28 bg-gradient-to-br from-indigo-50 to-slate-100 flex items-center justify-center rounded-xl border border-indigo-100">
+          <svg class="w-16 h-16 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6v-7z"/><circle cx="17.5" cy="11.5" r="0.8" fill="currentColor"/></svg>
+        </div>`;
+      }
+      if (category === 'Toners') {
+        return `<div class="h-28 bg-gradient-to-br from-purple-50 to-indigo-50 flex items-center justify-center rounded-xl border border-purple-100">
+          <svg class="w-16 h-16 text-purple-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9a2 2 0 012-2h12a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V5a1 1 0 011-1h6a1 1 0 011 1v2M8 13h8"/></svg>
+        </div>`;
+      }
+      if (category === 'Paper') {
+        return `<div class="h-28 bg-gradient-to-br from-sky-50 to-cyan-50 flex items-center justify-center rounded-xl border border-sky-100">
+          <svg class="w-16 h-16 text-sky-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        </div>`;
+      }
+      return `<div class="h-28 bg-gradient-to-br from-emerald-50 to-teal-50 flex items-center justify-center rounded-xl border border-emerald-100">
+        <svg class="w-16 h-16 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>`;
+    }
+
+    // ==================== PAGE 1 RENDERING ====================
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.activeCategory === cat;
+        return `<button type="button" onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
+          active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+        }">${cat}</button>`;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      renderCategoryFilters();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('productSearchInput').value || '').toLowerCase().trim();
+      const filtered = PRODUCTS.filter((p) => {
+        const matchCat = state.activeCategory === 'All' || p.category === state.activeCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('productCountLabel').textContent = `Showing ${filtered.length} product${filtered.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('productGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500 text-sm">No products match your search. Try clearing filters.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map((p) => {
+        const qty = state.cart[p.id] || 0;
+        const stockColor = p.stock === 'In Stock' || p.stock === 'Instant'
+          ? 'bg-emerald-50 text-emerald-700'
+          : p.stock === 'Limited' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600';
+        return `<article class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-indigo-300 hover:shadow-md transition flex flex-col">
+          ${getCategoryVisual(p.category)}
+          <div class="flex items-center justify-between gap-2 mt-3">
+            <span class="text-[11px] font-bold text-indigo-600 uppercase tracking-wide">${p.category}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stockColor}">${p.stock}</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${p.name}</h3>
+          <p class="text-xs text-slate-500 mt-1 flex-1 leading-relaxed">${p.desc}</p>
+          <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="text-lg font-extrabold text-slate-900">${formatINR(p.price)}</div>
+            ${qty === 0
+              ? `<button type="button" onclick="updateCart('${p.id}', 1)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">+ Add</button>`
+              : `<div class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 rounded-xl p-1">
+                  <button type="button" onclick="updateCart('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-indigo-100 font-bold text-indigo-700 shadow-sm transition">−</button>
+                  <span class="w-6 text-center text-xs font-extrabold text-indigo-900">${qty}</span>
+                  <button type="button" onclick="updateCart('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 font-bold text-white transition">+</button>
+                </div>`
+            }
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function updateCart(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete state.cart[id];
+      } else {
+        state.cart[id] = next;
+      }
+      saveStateLight();
+      renderProducts();
+      updateAllTotals();
+      if (delta > 0) showToast('Added to order');
+    }
+
+    // ==================== PAGE 2 LOGIC ====================
+    function syncCustomerField() {
+      state.customer.name = document.getElementById('custName').value.trim();
+      state.customer.phone = document.getElementById('custPhone').value.trim();
+      state.customer.email = document.getElementById('custEmail').value.trim();
+      state.customer.slot = document.getElementById('custSlot').value;
+      state.customer.address = document.getElementById('custAddress').value.trim();
+      saveStateLight();
+    }
+
+    function setFulfillment(mode) {
+      state.customer.fulfillment = mode;
+      const pBtn = document.getElementById('optPickup');
+      const dBtn = document.getElementById('optDelivery');
+      pBtn.className = 'p-3 rounded-xl border-2 text-left transition flex items-center justify-between ' +
+        (mode === 'pickup' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white hover:border-slate-300');
+      dBtn.className = 'p-3 rounded-xl border-2 text-left transition flex items-center justify-between ' +
+        (mode === 'delivery' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white hover:border-slate-300');
+      document.getElementById('addressBlock').classList.toggle('hidden', mode !== 'delivery');
+      saveStateLight();
+      updateAllTotals();
+    }
+
+    function setPaymentMethod(method) {
+      state.payment.method = method;
+      document.querySelectorAll('.pay-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-pay') === method;
+        btn.className = 'pay-btn p-3 rounded-xl border-2 text-center transition ' +
+          (active ? 'border-indigo-600 bg-indigo-50 text-indigo-900 shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300');
+      });
+      document.getElementById('payDetailsUPI').classList.toggle('hidden', method !== 'UPI');
+      document.getElementById('payDetailsCard').classList.toggle('hidden', method !== 'Card');
+      document.getElementById('payDetailsNetBanking').classList.toggle('hidden', method !== 'NetBanking');
+      document.getElementById('payDetailsCOD').classList.toggle('hidden', method !== 'COD');
+    }
+
+    function formatCardNumber(input) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 16);
+      input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+    }
+
+    function validateAndGoPage3() {
+      syncCustomerField();
+      if (!state.customer.name) {
+        showToast('Please enter your full name');
+        document.getElementById('custName').focus();
+        return;
+      }
+      const digits = state.customer.phone.replace(/\D/g, '');
+      if (digits.length < 10) {
+        showToast('Please enter a valid 10-digit mobile number');
+        document.getElementById('custPhone').focus();
+        return;
+      }
+      if (state.customer.fulfillment === 'delivery' && !state.customer.address) {
+        showToast('Please enter your delivery address');
+        document.getElementById('custAddress').focus();
+        return;
+      }
+      goToPage(3);
+    }
+
+    // ==================== PAGE 3 LOGIC: UPLOAD & XEROX CALCULATOR ====================
+    function handlePhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach((file) => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          state.photos.push({
+            id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            size: (file.size / 1024).toFixed(0) + ' KB',
+            dataUrl: e.target.result
+          });
+          renderPhotoPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+      showToast(`Added ${files.length} photo${files.length > 1 ? 's' : ''} from gallery`);
+    }
+
+    function addSampleDocumentPhoto() {
+      const n = state.photos.length + 1;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400">
+        <rect width="320" height="400" fill="#f8fafc"/>
+        <rect x="20" y="20" width="280" height="360" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+        <rect x="44" y="52" width="140" height="20" rx="6" fill="#4f46e5"/>
+        <rect x="44" y="92" width="232" height="10" rx="5" fill="#94a3b8"/>
+        <rect x="44" y="114" width="210" height="10" rx="5" fill="#cbd5e1"/>
+        <rect x="44" y="136" width="224" height="10" rx="5" fill="#cbd5e1"/>
+        <rect x="44" y="170" width="232" height="90" rx="8" fill="#e0e7ff"/>
+        <text x="160" y="222" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#4338ca" text-anchor="middle">Sample Doc #${n}</text>
+        <rect x="44" y="282" width="232" height="10" rx="5" fill="#94a3b8"/>
+        <rect x="44" y="304" width="180" height="10" rx="5" fill="#cbd5e1"/>
+        <rect x="44" y="326" width="140" height="10" rx="5" fill="#cbd5e1"/>
+      </svg>`;
+      state.photos.push({
+        id: 'sample_' + Date.now() + '_' + n,
+        name: `Sample_Document_${n}.svg`,
+        size: 'Sample',
+        dataUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+      });
+      renderPhotoPreviews();
+      showToast('Sample document photo added');
+    }
+
+    function removePhoto(id) {
+      state.photos = state.photos.filter((p) => p.id !== id);
+      renderPhotoPreviews();
+    }
+
+    function clearAllPhotos() {
+      state.photos = [];
+      renderPhotoPreviews();
+    }
+
+    function syncPagesWithPhotos() {
+      if (state.photos.length > 0) {
+        state.xerox.pages = state.photos.length;
+        document.getElementById('xeroxPages').value = state.xerox.pages;
+        updateAllTotals();
+        showToast(`Set Xerox pages to ${state.photos.length}`);
+      }
+    }
+
+    function renderPhotoPreviews() {
+      const count = state.photos.length;
+      document.getElementById('uploadedCountBadge').textContent = `${count} Photo${count === 1 ? '' : 's'} Uploaded`;
+      document.getElementById('clearPhotosBtn').classList.toggle('hidden', count === 0);
+      document.getElementById('matchPhotosBtn').classList.toggle('hidden', count === 0);
+      const grid = document.getElementById('photoPreviewGrid');
+      if (count === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+      grid.innerHTML = state.photos.map((p) => `
+        <div class="relative group bg-slate-50 rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <img src="${p.dataUrl}" alt="${p.name}" class="w-full h-28 object-cover" />
+          <button type="button" onclick="removePhoto('${p.id}')" title="Remove photo" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center shadow">&times;</button>
+          <div class="px-2 py-1.5 bg-white border-t border-slate-100">
+            <div class="text-[11px] font-semibold text-slate-800 truncate">${p.name}</div>
+            <div class="text-[10px] text-slate-500">${p.size}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function stepXerox(field, delta) {
+      const min = field === 'copies' ? 1 : 0;
+      const next = Math.max(min, (parseInt(state.xerox[field], 10) || 0) + delta);
+      state.xerox[field] = next;
+      document.getElementById(field === 'pages' ? 'xeroxPages' : 'xeroxCopies').value = next;
+      updateAllTotals();
+    }
+
+    function updateXeroxInput(field, val) {
+      const min = field === 'copies' ? 1 : 0;
+      state.xerox[field] = Math.max(min, parseInt(val, 10) || 0);
+      updateAllTotals();
+    }
+
+    function setXeroxOption(key, val) {
+      state.xerox[key] = val;
+      renderXeroxButtons();
+      updateAllTotals();
+    }
+
+    function toggleFinishing(key, checked) {
+      state.xerox[key] = checked;
+      updateAllTotals();
+    }
+
+    function renderXeroxButtons() {
+      const activeCls = 'py-2 px-2 rounded-xl border-2 text-xs font-bold transition border-indigo-600 bg-indigo-50 text-indigo-900';
+      const idleCls = 'py-2 px-2 rounded-xl border-2 text-xs font-bold transition border-slate-200 bg-white text-slate-700 hover:border-slate-300';
+      document.getElementById('colorBW').className = state.xerox.color === 'bw' ? activeCls : idleCls;
+      document.getElementById('colorFull').className = state.xerox.color === 'color' ? activeCls : idleCls;
+      document.getElementById('sideSingle').className = state.xerox.sides === 'single' ? activeCls : idleCls;
+      document.getElementById('sideDouble').className = state.xerox.sides === 'double' ? activeCls : idleCls;
+    }
+
+    function computeTotals() {
+      let productsSub = 0;
+      let productItems = 0;
+      PRODUCTS.forEach((p) => {
+        const q = state.cart[p.id] || 0;
+        productsSub += p.price * q;
+        productItems += q;
+      });
+
+      const pages = Math.max(0, state.xerox.pages || 0);
+      const copies = Math.max(1, state.xerox.copies || 1);
+      const totalPages = pages * copies;
+      let baseRate = state.xerox.color === 'color' ? 8.0 : 1.5;
+      if (state.xerox.paperSize === 'Legal') baseRate += 0.5;
+      if (state.xerox.paperSize === 'A3') baseRate *= 2;
+      if (state.xerox.sides === 'double') baseRate *= 0.8;
+
+      const printSub = totalPages * baseRate;
+      let finish = 0;
+      if (pages > 0) {
+        if (state.xerox.spiral) finish += 35 * copies;
+        if (state.xerox.lamination) finish += 15 * totalPages;
+        if (state.xerox.staple) finish += 5 * copies;
+      }
+      const xeroxTotal = printSub + finish;
+      const delivery = state.customer.fulfillment === 'delivery' ? 40 : 0;
+      const grandTotal = productsSub + xeroxTotal + delivery;
+
+      return { productsSub, productItems, totalPages, baseRate, printSub, finish, xeroxTotal, delivery, grandTotal };
+    }
+
+    function updateAllTotals() {
+      const t = computeTotals();
+      // Header & Page 1
+      document.getElementById('headerCartCount').textContent = t.productItems + (state.xerox.pages > 0 ? 1 : 0);
+      document.getElementById('p1SubtotalText').textContent = formatINR(t.productsSub);
+      document.getElementById('p1ItemCountText').textContent = t.productItems;
+
+      // Page 2 Summary
+      const p2List = document.getElementById('p2CartList');
+      const itemsHtml = PRODUCTS.filter((p) => (state.cart[p.id] || 0) > 0).map((p) => {
+        const q = state.cart[p.id];
+        return `<div class="flex justify-between gap-2 text-slate-700">
+          <span class="truncate">${p.name} <span class="text-slate-400">×${q}</span></span>
+          <span class="font-semibold shrink-0">${formatINR(p.price * q)}</span>
+        </div>`;
+      }).join('');
+      p2List.innerHTML = itemsHtml || `<div class="text-xs text-slate-400 italic">No store products selected yet (you can still order photo Xerox on Page 3).</div>`;
+      document.getElementById('sumProducts').textContent = formatINR(t.productsSub);
+      document.getElementById('sumPagesHint').textContent = t.totalPages;
+      document.getElementById('sumPrint').textContent = formatINR(t.xeroxTotal);
+      document.getElementById('sumDelivery').textContent = t.delivery === 0 ? 'FREE' : formatINR(t.delivery);
+      document.getElementById('sumTotal').textContent = formatINR(t.grandTotal);
+
+      // Page 3 Calculator
+      document.getElementById('calcTotalPages').textContent = t.totalPages;
+      document.getElementById('calcRate').textContent = '₹' + t.baseRate.toFixed(2);
+      document.getElementById('calcPrintSub').textContent = '₹' + t.printSub.toFixed(2);
+      document.getElementById('calcFinish').textContent = '₹' + t.finish.toFixed(2);
+      document.getElementById('calcXeroxTotal').textContent = formatINR(t.xeroxTotal);
+      document.getElementById('calcProductsCarry').textContent = formatINR(t.productsSub);
+      document.getElementById('calcDeliveryCarry').textContent = t.delivery === 0 ? 'FREE' : formatINR(t.delivery);
+      document.getElementById('calcGrandTotal').textContent = formatINR(t.grandTotal);
+    }
+
+    function placeOrderAndGoPage4() {
+      const t = computeTotals();
+      if (t.productItems === 0 && state.xerox.pages <= 0) {
+        showToast('Please add at least 1 product or set Xerox pages > 0');
+        return;
+      }
+      state.order.id = 'AX-' + (1000 + Math.floor(Math.random() * 8999));
+      state.order.prepStage = 1; // Starts in "Preparing & Printing"
+      goToPage(4);
+      showToast('Order placed! Track preparation status below.');
+    }
+
+    // ==================== PAGE 4: PREPARATION STATE, FEEDBACK & RATING ====================
+    function renderPage4() {
+      const t = computeTotals();
+      document.getElementById('p4CustomerName').textContent = state.customer.name || 'Valued Customer';
+      document.getElementById('p4OrderId').textContent = '#' + state.order.id;
+      document.getElementById('p4PaymentMode').textContent = state.payment.method;
+      document.getElementById('p4GrandTotal').textContent = formatINR(t.grandTotal);
+
+      document.getElementById('p4OrderSummaryDetails').innerHTML = `
+        <div class="flex justify-between"><span>Store Products</span><span class="font-semibold text-slate-900">${t.productItems} items (${formatINR(t.productsSub)})</span></div>
+        <div class="flex justify-between"><span>Uploaded Photos</span><span class="font-semibold text-slate-900">${state.photos.length} photo(s)</span></div>
+        <div class="flex justify-between"><span>Xerox Print Job</span><span class="font-semibold text-slate-900">${state.xerox.pages} pg × ${state.xerox.copies} copy (${state.xerox.color.toUpperCase()}, ${state.xerox.paperSize})</span></div>
+        <div class="flex justify-between"><span>Fulfillment</span><span class="font-semibold text-slate-900">${state.customer.fulfillment === 'delivery' ? 'Home Delivery (₹40)' : 'Store Pickup (FREE)'}</span></div>
+        <div class="flex justify-between"><span>Contact</span><span class="font-semibold text-slate-900">${state.customer.phone || 'Not entered'}</span></div>
+        <div class="flex justify-between text-sm font-extrabold text-indigo-700 border-t border-slate-100 pt-2 mt-1"><span>Grand Total</span><span>${formatINR(t.grandTotal)}</span></div>
+      `;
+
+      renderPrepStages();
+      renderStars();
+      renderFeedbackTags();
+    }
+
+    function renderPrepStages() {
+      const stage = state.order.prepStage;
+      const pct = Math.min(100, (stage + 1) * 25);
+      document.getElementById('prepPercentBadge').textContent = `${pct}% Complete`;
+      document.getElementById('prepProgressBar').style.width = `${pct}%`;
+      const btn = document.getElementById('advanceStageBtn');
+      if (stage >= 3) {
+        btn.textContent = '✓ All Done';
+        btn.disabled = true;
+        btn.className = 'text-xs font-semibold bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg opacity-90 cursor-default';
+      } else {
+        btn.textContent = 'Next Stage →';
+        btn.disabled = false;
+        btn.className = 'text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg transition';
+      }
+
+      document.getElementById('prepStagesGrid').innerHTML = PREP_STAGES.map((s) => {
+        const done = s.id < stage;
+        const active = s.id === stage;
+        const cls = active
+          ? 'border-indigo-600 bg-indigo-50/70 pulse-ring'
+          : done ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-slate-50/60 opacity-75';
+        const iconCls = active
+          ? 'bg-indigo-600 text-white'
+          : done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500';
+        return `<div class="rounded-xl border-2 p-3.5 transition ${cls}">
+          <div class="flex items-center gap-2.5 mb-1.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${iconCls}">
+              ${done ? '✓' : s.id + 1}
+            </span>
+            <span class="text-xs font-bold text-slate-900">${s.title}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">${s.desc}</p>
+        </div>`;
+      }).join('');
+    }
+
+    function advancePrepStage() {
+      if (state.order.prepStage < 3) {
+        state.order.prepStage += 1;
+        renderPrepStages();
+        if (state.order.prepStage === 3) {
+          showToast('Order is Ready for Pickup / Delivery!');
+        }
+      }
+    }
+
+    function renderStars() {
+      const container = document.getElementById('starRatingContainer');
+      container.innerHTML = [1, 2, 3, 4, 5].map((n) => `
+        <button type="button" onclick="setRating(${n})" class="star-btn text-3xl focus:outline-none ${n <= state.feedback.rating ? 'text-amber-400' : 'text-slate-300'}" aria-label="Rate ${n} stars">★</button>
+      `).join('');
+      document.getElementById('ratingLabel').textContent = state.feedback.rating > 0
+        ? `${state.feedback.rating}/5 — ${RATING_LABELS[state.feedback.rating]}`
+        : 'Tap a star to rate';
+    }
+
+    function setRating(n) {
+      state.feedback.rating = n;
+      renderStars();
+    }
+
+    function renderFeedbackTags() {
+      document.getElementById('feedbackTags').innerHTML = FEEDBACK_TAGS.map((tag) => {
+        const active = state.feedback.tags.includes(tag);
+        return `<button type="button" onclick="toggleFeedbackTag('${tag}')" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
+          active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+        }">${tag}</button>`;
+      }).join('');
+    }
+
+    function toggleFeedbackTag(tag) {
+      if (state.feedback.tags.includes(tag)) {
+        state.feedback.tags = state.feedback.tags.filter((t) => t !== tag);
+      } else {
+        state.feedback.tags.push(tag);
+      }
+      renderFeedbackTags();
+    }
+
+    function submitFeedback() {
+      if (state.feedback.rating === 0) {
+        showToast('Please select a star rating first');
+        return;
+      }
+      state.feedback.comment = document.getElementById('feedbackComment').value.trim();
+      state.feedback.submitted = true;
+      const card = document.getElementById('submittedFeedbackCard');
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <div class="font-bold">Thank you for your ${state.feedback.rating}-star rating!</div>
+        ${state.feedback.tags.length ? `<div class="text-xs text-emerald-800">Highlights: ${state.feedback.tags.join(', ')}</div>` : ''}
+        ${state.feedback.comment ? `<div class="text-xs italic">"${state.feedback.comment}"</div>` : ''}
+      `;
+      showToast('Feedback submitted! Thank you.');
+    }
+
+    function completeOrderCelebration() {
+      const t = computeTotals();
+      state.order.prepStage = 3;
+      renderPrepStages();
+      document.getElementById('successModalText').textContent =
+        `Order #${state.order.id} for ${formatINR(t.grandTotal)} is marked as successfully completed. Thank you for choosing Apex Xerox & Print Solutions!`;
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function resetAndStartNewOrder() {
+      state.cart = {};
+      state.photos = [];
+      state.xerox.pages = 4;
+      state.xerox.copies = 1;
+      state.feedback = { rating: 0, tags: [], comment: '', submitted: false };
+      document.getElementById('feedbackComment').value = '';
+      document.getElementById('submittedFeedbackCard').classList.add('hidden');
+      saveStateLight();
+      closeModal('successModal');
+      renderProducts();
+      renderPhotoPreviews();
+      updateAllTotals();
+      goToPage(1);
+    }
+
+    // ==================== PWA INSTALL & CODE VIEWER ====================
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPrompt = e;
+    });
+
+    function triggerInstallApp() {
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        state.deferredPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') {
+            showToast('App installed successfully!');
+          }
+          state.deferredPrompt = null;
+        });
+      } else {
+        document.getElementById('installModal').classList.remove('hidden');
+      }
+    }
+
+    function openCodeModal() {
+      switchCodeTab(state.activeCodeTab);
+      document.getElementById('codeModal').classList.remove('hidden');
+    }
+
+    function switchCodeTab(tab) {
+      state.activeCodeTab = tab;
+      document.getElementById('codeTabManifest').className = tab === 'manifest'
+        ? 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white'
+        : 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white';
+      document.getElementById('codeTabSw').className = tab === 'sw'
+        ? 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white'
+        : 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white';
+      document.getElementById('codeViewerPre').textContent = tab === 'manifest' ? MANIFEST_JSON_CODE : SW_JS_CODE;
+    }
+
+    function copyCurrentCodeTab() {
+      const code = state.activeCodeTab === 'manifest' ? MANIFEST_JSON_CODE : SW_JS_CODE;
+      const name = state.activeCodeTab === 'manifest' ? 'manifest.json' : 'sw.js';
+      copyText(code, `${name} code copied!`);
+    }
+
+    // Drag & Drop Gallery Highlight
+    const dropZone = document.getElementById('dropZone');
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-indigo-600', 'bg-indigo-100/70');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-indigo-600', 'bg-indigo-100/70');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer ? e.dataTransfer.files : [];
+      if (files && files.length) {
+        handlePhotoUpload({ target: { files, value: '' } });
+      }
+    });
+
+    // Safe Service Worker registration (for real HTTPS / localhost deployments)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // ==================== INITIALIZATION ====================
+    loadStateLight();
+    if (state.customer.name) document.getElementById('custName').value = state.customer.name;
+    if (state.customer.phone) document.getElementById('custPhone').value = state.customer.phone;
+    if (state.customer.email) document.getElementById('custEmail').value = state.customer.email;
+    if (state.customer.address) document.getElementById('custAddress').value = state.customer.address;
+    setFulfillment(state.customer.fulfillment || 'pickup');
+    setPaymentMethod(state.payment.method || 'UPI');
+    renderCategoryFilters();
+    renderProducts();
+    renderXeroxButtons();
+    renderPhotoPreviews();
+    goToPage(1);
+  </script>
+</body>
+</html>
