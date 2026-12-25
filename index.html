@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -585,7 +584,7 @@
               </div>
             </div>
 
-            <button type="button" onclick="placeOrderAndGoPage4()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-3 rounded-xl transition shadow-md">
+            <button type="button" id="placeOrderBtn" onclick="placeOrderAndGoPage4()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-3 rounded-xl transition shadow-md disabled:opacity-60 disabled:cursor-wait">
               Confirm &amp; Place Order →
             </button>
           </div>
@@ -796,6 +795,22 @@
   </div>
 
   <script>
+    // ==================== BACKEND API CONNECTION ====================
+    const API_BASE = window.location.origin === 'https://xerox-tez4.onrender.com'
+      ? ''
+      : 'https://xerox-tez4.onrender.com';
+
+    async function checkBackendHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (res.ok) {
+          console.log('Connected to backend:', API_BASE || window.location.origin);
+        }
+      } catch (err) {
+        console.warn('Backend health check failed:', err);
+      }
+    }
+
     // ==================== GROUNDED PRODUCT CATALOG ====================
     const PRODUCTS = [
       { id: 'wc3025', name: 'Xerox WorkCentre 3025', category: 'Machines', price: 18500, stock: 'In Stock', desc: 'All-in-One Wi-Fi monochrome laser printer, scanner & copier.' },
@@ -1380,16 +1395,94 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('calcGrandTotal').textContent = formatINR(t.grandTotal);
     }
 
-    function placeOrderAndGoPage4() {
+    async function placeOrderAndGoPage4() {
       const t = computeTotals();
       if (t.productItems === 0 && state.xerox.pages <= 0) {
         showToast('Please add at least 1 product or set Xerox pages > 0');
         return;
       }
-      state.order.id = 'AX-' + (1000 + Math.floor(Math.random() * 8999));
-      state.order.prepStage = 1; // Starts in "Preparing & Printing"
-      goToPage(4);
-      showToast('Order placed! Track preparation status below.');
+      if (!state.customer.name || state.customer.phone.replace(/\D/g, '').length < 10) {
+        showToast('Please enter your name & 10-digit mobile number on Page 2');
+        goToPage(2);
+        return;
+      }
+
+      const btn = document.getElementById('placeOrderBtn');
+      const originalText = btn ? btn.textContent : 'Confirm & Place Order →';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Sending order to server...';
+      }
+
+      const generatedId = 'AX-' + (1000 + Math.floor(Math.random() * 8999));
+      const selectedProducts = PRODUCTS
+        .filter((p) => (state.cart[p.id] || 0) > 0)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          qty: state.cart[p.id]
+        }));
+
+      const payload = {
+        orderId: generatedId,
+        customer: {
+          name: state.customer.name,
+          phone: state.customer.phone,
+          email: state.customer.email,
+          slot: state.customer.slot,
+          fulfillment: state.customer.fulfillment,
+          address: state.customer.address
+        },
+        products: selectedProducts,
+        xerox: {
+          pages: state.xerox.pages,
+          copies: state.xerox.copies,
+          color: state.xerox.color,
+          sides: state.xerox.sides,
+          paperSize: state.xerox.paperSize,
+          spiral: state.xerox.spiral,
+          lamination: state.xerox.lamination,
+          staple: state.xerox.staple,
+          notes: state.xerox.notes
+        },
+        payment: {
+          method: state.payment.method,
+          upiRef: state.payment.upiRef || '',
+          bank: state.payment.bank || ''
+        },
+        fees: {
+          productsSub: t.productsSub,
+          xeroxTotal: t.xeroxTotal,
+          delivery: t.delivery,
+          total: t.grandTotal
+        },
+        photosCount: state.photos.length
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Server error (${res.status})`);
+        }
+        state.order.id = data.order?.orderId || generatedId;
+        state.order.prepStage = 1;
+        goToPage(4);
+        showToast('Order #' + state.order.id + ' saved to server!');
+      } catch (err) {
+        console.error('Order submit failed:', err);
+        showToast('Failed to save order: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
     }
 
     // ==================== PAGE 4: PREPARATION STATE, FEEDBACK & RATING ====================
@@ -1619,6 +1712,8 @@ self.addEventListener('fetch', (event) => {
     renderXeroxButtons();
     renderPhotoPreviews();
     goToPage(1);
+    checkBackendHealth();
   </script>
 </body>
 </html>
+
