@@ -800,17 +800,6 @@
       ? ''
       : 'https://xerox-tez4.onrender.com';
 
-    async function checkBackendHealth() {
-      try {
-        const res = await fetch(`${API_BASE}/api/health`);
-        if (res.ok) {
-          console.log('Connected to backend:', API_BASE || window.location.origin);
-        }
-      } catch (err) {
-        console.warn('Backend health check failed:', err);
-      }
-    }
-
     // ==================== GROUNDED PRODUCT CATALOG ====================
     const PRODUCTS = [
       { id: 'wc3025', name: 'Xerox WorkCentre 3025', category: 'Machines', price: 18500, stock: 'In Stock', desc: 'All-in-One Wi-Fi monochrome laser printer, scanner & copier.' },
@@ -1411,7 +1400,7 @@ self.addEventListener('fetch', (event) => {
       const originalText = btn ? btn.textContent : 'Confirm & Place Order →';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Sending order to server...';
+        btn.textContent = 'Sending order & photos...';
       }
 
       const generatedId = 'AX-' + (1000 + Math.floor(Math.random() * 8999));
@@ -1457,7 +1446,8 @@ self.addEventListener('fetch', (event) => {
           delivery: t.delivery,
           total: t.grandTotal
         },
-        photosCount: state.photos.length
+        photosCount: state.photos.length,
+        photos: state.photos.map((p) => ({ name: p.name, dataUrl: p.dataUrl }))
       };
 
       try {
@@ -1473,7 +1463,7 @@ self.addEventListener('fetch', (event) => {
         state.order.id = data.order?.orderId || generatedId;
         state.order.prepStage = 1;
         goToPage(4);
-        showToast('Order #' + state.order.id + ' saved to server!');
+        showToast('Order #' + state.order.id + ' sent with ' + state.photos.length + ' photo(s)!');
       } catch (err) {
         console.error('Order submit failed:', err);
         showToast('Failed to save order: ' + err.message);
@@ -1712,7 +1702,6 @@ self.addEventListener('fetch', (event) => {
     renderXeroxButtons();
     renderPhotoPreviews();
     goToPage(1);
-    checkBackendHealth();
   </script>
 </body>
 </html>
